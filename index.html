@@ -657,7 +657,7 @@ function render(full = true, keepRep = false){
     `<div class="line tot"><span>Mano de obra (±${Math.round(q.k*100)}%)</span><b>${q.lo===q.hi?fmt(q.lo):fmt(q.lo)+" – "+fmt(q.hi)}</b></div>
     <div class="line"><span>Materiales (${gt})</span><b>${con ? "≈ " + fmt(m.sum) : "aparte"}</b></div>
     <div class="line tot"><span>Visita (se descuenta)</span><b>${fmt(CONFIG.visita)}</b></div>
-    <div class="line"><span>Reserva ${Math.round(CONFIG.reserva*100)}% de la mano de obra</span><b>${fmt(rnd(q.lo*CONFIG.reserva))} – ${fmt(rnd(q.hi*CONFIG.reserva))}</b></div>` : "";
+    <div class="line"><span>Reserva ${Math.round(CONFIG.reserva*100)}% de la mano de obra</span><b>${fmt(rnd((q.lo+q.hi)/2*CONFIG.reserva))}</b></div>` : "";
   $("flags").innerHTML = q.flags.map(f => `<li>${esc(f)}</li>`).join("");
   $("resumen").textContent = resumen(q, m);
   $("faqVisita").textContent = `La visita cuesta ${fmt(CONFIG.visita)} y se descuenta del trabajo si lo contratás. Si no contratás, cubre el viaje y el tiempo del pintor.`;
