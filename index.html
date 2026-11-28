@@ -53,6 +53,11 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 .tcard small{color:var(--mute);font-size:13px;padding:0 6px;line-height:1.25}
 .tcard[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--bg))}
 .tcard[aria-pressed=true] img{filter:none}
+.mcards .ico2{width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:color-mix(in srgb,var(--blue) 10%,var(--bg));margin-bottom:6px}
+.mcards .ico2 svg{width:44%;height:auto;color:var(--blue)}
+.mcards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px}
+.mcards .pr{font-weight:700;color:var(--blue);font-size:14px;padding:0 6px}
+.gchip small b{color:var(--ink)}
 .tcard:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .step:has(#trabajos) h3{text-align:center}
 .chip small{display:block;color:var(--mute);font-size:13px;font-weight:400}
@@ -242,11 +247,16 @@ footer a{color:#fff}
         <div class="chips" id="estados"></div>
         <div id="reparaciones" class="grid3" style="margin-top:12px"></div>
       </div>
+
+      <div class="step" id="matStep" hidden>
+        <h3 style="text-align:center">¿Cómo querés la cotización?</h3>
+        <div class="tcards mcards" id="matChoice"></div>
+      </div>
     </div>
 
     <aside class="chipcard" aria-live="polite">
       <div class="swatch">
-        <div class="lbl">Total estimado: mano de obra + materiales</div>
+        <div class="lbl" id="plbl">Mano de obra estimada</div>
         <div class="price" id="precio">—</div>
         <div class="lbl" id="sup">—</div>
       </div>
@@ -263,8 +273,8 @@ footer a{color:#fff}
 
 <section class="band soft" id="pinturas">
   <div class="wrap">
-    <h2>Materiales para tu trabajo</h2>
-    <p class="hint" style="font-size:16px;max-width:70ch">Todo lo que hace falta comprar según las medidas y el estado de las paredes: pintura para dos manos con un 10% extra, preparación y herramientas. Lo pedís en Mercado Libre y te llega a tu casa.</p>
+    <h2 id="matH">Materiales para tu trabajo</h2>
+    <p class="hint" style="font-size:16px;max-width:70ch" id="matP">Todo lo que hace falta comprar según las medidas y el estado de las paredes: pintura para dos manos con un 10% extra, preparación y herramientas. Lo pedís en Mercado Libre y te llega a tu casa.</p>
     <div class="chips gama" id="gamas"></div>
     <div class="tblw"><table class="stack mats"><thead><tr><th>Producto</th><th>Para</th><th>Cantidad</th><th class="n">Precio</th><th class="n">Subtotal</th><th></th></tr></thead><tbody id="prods"></tbody><tfoot><tr><td colspan="4">Total materiales aproximado</td><td class="n" id="matSum"></td><td></td></tr></tfoot></table></div>
     <p class="small" id="matTot" style="margin-top:14px"></p>
@@ -325,7 +335,7 @@ footer a{color:#fff}
   </div>
 </footer>
 
-<div class="bar" id="bar" aria-hidden="true" hidden><div><div style="font-size:12px;opacity:.85">Total estimado</div><b id="barPrecio">—</b></div><a href="#visita">Pedir visita</a></div>
+<div class="bar" id="bar" aria-hidden="true" hidden><div><div style="font-size:12px;opacity:.85" id="barLbl">Mano de obra estimada</div><b id="barPrecio">—</b></div><a href="#visita">Pedir visita</a></div>
 
 <script>
 {
@@ -384,9 +394,9 @@ const ZONAS = ["CABA","GBA Norte","GBA Oeste","GBA Sur"];
 const GAMAS = [{id:"economica",t:"Económica"},{id:"media",t:"Calidad media"},{id:"premium",t:"Premium"}];
 
 const INIT = () => ({
-  trabajo:"interior", modo:"detalle", gama:"media", cielo:true,
+  trabajo:"interior", modo:"detalle", gama:"economica", cielo:true,
   prob:{fisuras:false, enduido:false, revoque:false, humedad:false}, revM2:"", humM2:"",
-  rooms:[], frente:{ancho:"",alto:"",ab:"",pisos:1}, m2:"", rejasM2:"", ai:null
+  rooms:[], frente:{ancho:"",alto:"",ab:"",pisos:1}, m2:"", rejasM2:"", ai:null, conMat:null
 });
 const S = INIT();
 
@@ -475,14 +485,14 @@ function quote(){
   return {A, items, sum, lo:rnd(lo), hi:rnd(hi), k, flags, total, revM2, humM2};
 }
 
-function materiales(q){
+function materiales(q, gama = S.gama, draw = true){
   const P = CONFIG.pintura[S.trabajo === "interior" ? "paredes" : S.trabajo], X = CONFIG.aux, out = [];
   const IMG = {paredes:"balde", cielo:"balde", frente:"frentes", rejas:"esmalte"};
   const put = (pr, para, cant, img) => { if (cant > 0) out.push({pr, para, img: "m/" + img + ".jpg", n: Math.max(1, Math.ceil(cant)), sub: Math.max(1, Math.ceil(cant)) * pr.p}); };
   const paint = (k, label) => {
     const a = mid(q.A[k]); if (!a) return;
     const sill = k === "frente" && S.frente.pisos === 3;
-    const conf = CONFIG.pintura[k], pr = sill ? conf.premium : conf[S.gama];
+    const conf = CONFIG.pintura[k], pr = sill ? conf.premium : conf[gama];
     const L = a * (sill ? CONFIG.silleta.manos : CONFIG.manos) / (sill ? CONFIG.silleta.rend : conf.rend) * 1.1;
     put(pr, `${label} · ${Math.round(L)} L`, L / pr.u, IMG[k]);
   };
@@ -496,6 +506,8 @@ function materiales(q){
   }
   paint("paredes", "Paredes"); paint("cielo", "Cielorrasos"); paint("frente", "Frente"); paint("rejas", "Rejas");
   if (q.total) put(X.kit, X.kit.para, 1, "kit");
+  const sum0 = out.reduce((s,o) => s + o.sub, 0);
+  if (!draw) return {out, sum: sum0};
   const link = pr => CONFIG.afiliados[pr.n] || "https://listado.mercadolibre.com.ar/" + encodeURIComponent(pr.n.toLowerCase().replace(/[:,]/g,"").replace(/\s+/g,"-"));
   $("prods").innerHTML = out.length ? out.map(o => `<tr>
     <td data-l="Producto" class="pq"><div class="pw"><img src="${o.img}" alt="" loading="lazy"><span>${esc(o.pr.n)}</span></div></td><td data-l="Para">${esc(o.para)}</td>
@@ -576,27 +588,65 @@ function resumen(q, m){
   const r = [`Hola CasaLista, quiero una visita.`, ``, `Trabajo: ${t}`, `Estado: ${probs}`];
   q.items.forEach(i => r.push(`${i.label}: ${m2txt(i.qty)}`));
   if (S.trabajo === "interior" && S.modo === "detalle") r.push(`Ambientes: ${S.rooms.map(x => `${x.n} ${x.l}x${x.a}`).join(", ")}`);
-  if (q.total){ r.push(`Mano de obra estimada: ${fmt(q.lo)} a ${fmt(q.hi)}`, `Materiales aprox. (${GAMAS.find(g=>g.id===S.gama).t.toLowerCase()}): ${fmt(m.sum)}`); }
+  if (q.total){
+    r.push(`Mano de obra estimada: ${fmt(q.lo)} a ${fmt(q.hi)}`);
+    r.push(S.conMat === true ? `Cotización CON materiales (${GAMAS.find(g=>g.id===S.gama).t.toLowerCase()}): ${fmt(m.sum)}` : S.conMat === false ? "Cotización SIN materiales (los compra el cliente)" : `Materiales aprox. (${GAMAS.find(g=>g.id===S.gama).t.toLowerCase()}): ${fmt(m.sum)}`);
+  }
   r.push(``, `Nombre: ${$("nom").value || "-"}`, `WhatsApp: ${$("tel").value || "-"}`, `Zona: ${$("zona").value} - ${$("barrio").value || "-"}`, `Cuándo: ${$("cuando").value}, ${$("franja").value}`);
   if ($("nota").value) r.push(`Nota: ${$("nota").value}`);
   if (S.ai && S.ai.observaciones) r.push(`Foto: ${[].concat(S.ai.observaciones).join("; ")}`);
   return r.join("\n");
 }
 
+const ICO_CON = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18h20v20a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z"/><path d="M8 18c0-3 4-5 10-5s10 2 10 5"/><path d="M30 10h10v8H30zM35 18v6h-8v8"/><path d="M14 27h8"/></svg>`;
+const ICO_SIN = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h22v8H10zM32 12h5v9H21v6"/><rect x="18" y="27" width="6" height="14" rx="2"/></svg>`;
+function matCards(q){
+  const st = $("matStep"); st.hidden = !q.total;
+  if (!q.total) return;
+  const eco = materiales(q, "economica", false).sum;
+  const lab = q.lo === q.hi ? fmt(q.lo) : `${fmt(q.lo)} – ${fmt(q.hi)}`;
+  const opt = [
+    {id:true, t:"Con materiales", s:"Incluye los materiales más económicos", pr:`${fmt(q.lo + eco)}${q.lo===q.hi?"":" – " + fmt(q.hi + eco)}`, ico:ICO_CON},
+    {id:false, t:"Sin materiales", s:"Solo mano de obra", pr:lab, ico:ICO_SIN}
+  ];
+  $("matChoice").innerHTML = opt.map(o => `<button type="button" class="tcard" data-v="${o.id}" aria-pressed="${S.conMat===o.id}"><span class="ico2">${o.ico}</span><b>${o.t}</b><small>${o.s}</small><span class="pr">${o.pr}</span></button>`).join("");
+  $("matChoice").onclick = e => { const b = e.target.closest(".tcard"); if(!b) return; S.conMat = b.dataset.v === "true"; if (S.conMat) S.gama = "economica"; render(false, true); };
+}
+function gamaChips(q){
+  const el = $("gamas"), sums = {};
+  GAMAS.forEach(g => sums[g.id] = materiales(q, g.id, false).sum);
+  el.innerHTML = GAMAS.map(g => {
+    const d = sums[g.id] - sums.economica;
+    const sub = !q.total ? "" : S.conMat === true ? (g.id === "economica" ? "Incluida en el total" : `+${fmt(d)} al total`) : `≈ ${fmt(sums[g.id])}`;
+    return `<button type="button" class="chip gchip" data-v="${g.id}" aria-pressed="${S.gama===g.id}">${g.t}${sub?`<small>${sub}</small>`:""}</button>`;
+  }).join("");
+  el.onclick = e => { const b = e.target.closest(".chip"); if(!b) return; S.gama = b.dataset.v; render(false, true); };
+}
 function render(full = true, keepRep = false){
-  tcards(); chips($("modos"), MODOS, "modo"); probChips(); chips($("gamas"), GAMAS, "gama");
+  tcards(); chips($("modos"), MODOS, "modo"); probChips();
   if (full) medidas();
   const q = quote(), m = materiales(q), p = $("precio");
   if (!keepRep) reparaciones(q);
+  matCards(q); gamaChips(q);
   p.classList.add("upd"); setTimeout(() => p.classList.remove("upd"), 120);
-  const tLo = q.lo + m.sum, tHi = q.hi + m.sum, same = tLo === tHi;
+  const con = S.conMat === true, gt = GAMAS.find(g=>g.id===S.gama).t.toLowerCase();
+  const add = con ? m.sum : 0, tLo = q.lo + add, tHi = q.hi + add, same = tLo === tHi;
   p.innerHTML = q.total ? (same ? `<span>${fmt(tLo)}</span>` : `<span>${fmt(tLo)}</span> – <span>${fmt(tHi)}</span>`) : "Cargá las medidas";
+  $("plbl").textContent = con ? `Total con materiales (${gt})` : S.conMat === false ? "Mano de obra (sin materiales)" : "Mano de obra estimada";
+  $("barLbl").textContent = con ? "Total con materiales" : "Mano de obra";
   $("bar").hidden = !q.total;
   $("barPrecio").textContent = q.total ? (same ? fmt(tLo) : `${fmt(tLo)} – ${fmt(tHi)}`) : "—";
-  $("sup").textContent = q.total ? `Mano de obra ${q.lo===q.hi?fmt(q.lo):fmt(q.lo)+" – "+fmt(q.hi)} · materiales ≈ ${fmt(m.sum)}` : "Sin superficie todavía";
+  $("sup").textContent = !q.total ? "Sin superficie todavía"
+    : con ? `Mano de obra ${q.lo===q.hi?fmt(q.lo):fmt(q.lo)+" – "+fmt(q.hi)} · materiales ≈ ${fmt(m.sum)}`
+    : S.conMat === false ? `Materiales aparte: desde ≈ ${fmt(materiales(q,"economica",false).sum)}`
+    : "Elegí abajo si la querés con o sin materiales";
+  $("matH").textContent = con ? "Materiales incluidos en tu cotización" : "Materiales que vas a necesitar";
+  $("matP").textContent = con
+    ? "El total ya incluye estos materiales en su versión más económica. Si preferís calidad media o premium, elegila abajo y el total se actualiza."
+    : "Aunque cotices solo la mano de obra, estos son los materiales que vas a tener que comprar: pintura para dos manos con un 10% extra, preparación y herramientas. Elegí la calidad y los pedís en Mercado Libre.";
   $("detalle").innerHTML = q.total ? q.items.map(i => `<div class="line"><span>${esc(i.label)} · ${m2txt(i.qty)}</span><b>${fmt(rnd(i.sub))}</b></div>`).join("") +
     `<div class="line tot"><span>Mano de obra (±${Math.round(q.k*100)}%)</span><b>${q.lo===q.hi?fmt(q.lo):fmt(q.lo)+" – "+fmt(q.hi)}</b></div>
-    <div class="line"><span>Materiales (${GAMAS.find(g=>g.id===S.gama).t.toLowerCase()})</span><b>≈ ${fmt(m.sum)}</b></div>
+    <div class="line"><span>Materiales (${gt})</span><b>${con ? "≈ " + fmt(m.sum) : "aparte"}</b></div>
     <div class="line tot"><span>Visita (se descuenta)</span><b>${fmt(CONFIG.visita)}</b></div>
     <div class="line"><span>Reserva ${Math.round(CONFIG.reserva*100)}% de la mano de obra</span><b>${fmt(rnd(q.lo*CONFIG.reserva))} – ${fmt(rnd(q.hi*CONFIG.reserva))}</b></div>` : "";
   $("flags").innerHTML = q.flags.map(f => `<li>${esc(f)}</li>`).join("");
@@ -691,6 +741,7 @@ $("analizar").onclick = async () => {
     clearInterval(tic); prog("Listo: presupuesto actualizado", 100); setTimeout(() => prog(null), 1500);
     $("aiStatus").textContent = "Revisá el tipo de trabajo y los arreglos marcados.";
     render();
+    if (S.conMat === null && !$("matStep").hidden) setTimeout(() => $("matStep").scrollIntoView({behavior:"smooth", block:"center"}), 400);
   } catch (err) {
     clearInterval(tic); prog(null);
     const code = (err && err.code) || "error";
