@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CasaLista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday service, friendly and exact
+   IDEA painter's blue tape and a paint-chip card: the quote is a swatch you take home
+   PICTURE the live quote card, large, beside the form; tape stripe across the top band
+   COLOUR white ground, painter's tape blue leads, sunny yellow accent, ink near black
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: form left, sticky quote chip right; phone: title, form, slim sticky price bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1222);--ink:light-dark(#12151f,#eef0f8);--mute:light-dark(#555c70,#a7adc2);--blue:light-dark(#1f56d6,#5b86ff);--blue2:light-dark(#163f9e,#3a63d8);--sun:#ffc83a;--surf:light-dark(#f1f4fc,#161b31);--line:light-dark(#d9deec,#2a3150);--ok:light-dark(#0f7a4a,#4fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px);max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px Archivo,sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.nav nav{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.nav nav a{color:var(--ink);text-decoration:none;font-weight:500}
+.nav nav a:hover{color:var(--blue)}
+.tape{height:14px;background:repeating-linear-gradient(90deg,var(--blue) 0 120px,var(--blue2) 120px 122px);opacity:.95}
+.hero{background:var(--blue);color:#fff;position:relative;isolation:isolate;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:url(hero.jpg) center right/cover no-repeat;filter:grayscale(1);opacity:.5}
+.hero p{max-width:60ch;margin:12px 0 0;color:#e6ecff;font-size:17px}
+.hero .pill{display:inline-flex;gap:8px;align-items:center;background:var(--sun);color:#1b1a10;font-weight:600;border-radius:99px;padding:4px 12px;font-size:14px;margin-bottom:14px}
+.calc{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:-28px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.step:first-child{border:0;padding:0;margin:0}
+#foto-spot+.step{margin-top:20px}
+.step h3{margin-bottom:10px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px;font:500 15px Inter,sans-serif;cursor:pointer;text-align:left}
+.tcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto}
+.tcard{appearance:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:0 0 10px;cursor:pointer;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;font:500 15px Inter,sans-serif}
+.tcard img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;margin-bottom:6px;filter:saturate(.9)}
+.tcard b{font-weight:600;padding:0 6px;line-height:1.2}
+.tcard small{color:var(--mute);font-size:13px;padding:0 6px;line-height:1.25}
+.tcard[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--bg))}
+.tcard[aria-pressed=true] img{filter:none}
+.tcard:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.step:has(#trabajos) h3{text-align:center}
+.chip small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.chip[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--bg));box-shadow:inset 0 0 0 1px var(--blue)}
+.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+label{font-size:14px;font-weight:500;display:block}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-height:44px}
+textarea{min-height:80px;resize:vertical}
+.rooms{display:grid;gap:10px}
+.room{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,1fr)) 44px;gap:8px;align-items:end;background:var(--surf);border-radius:12px;padding:10px}
+.room label{font-size:12px;color:var(--mute);font-weight:500}
+.room input{padding:8px;min-height:40px}
+.x{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:20px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{appearance:none;border:0;border-radius:12px;padding:12px 18px;min-height:44px;font:600 15px Inter,sans-serif;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.alt{background:var(--surf);color:var(--ink);border:1px solid var(--line)}
+.btn.sun{background:var(--sun);color:#1b1a10}
+.btn:disabled{opacity:.5;cursor:default}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:500;margin-top:12px}
+.check input{width:22px;height:22px;min-height:0}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--surf)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.thumbs:empty{display:none}
+.th{position:relative;width:84px;height:84px}
+.th img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+.th button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:99px;border:2px solid var(--bg);background:var(--ink);color:var(--bg);font-size:16px;line-height:1;cursor:pointer}
+.prog{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-weight:600;font-size:15px}
+.pbar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--blue) 14%,var(--bg));overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .4s ease}
+.pbar.ind i{width:35%;animation:slide 1.3s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
+.spin{width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:rot .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.th.load{background:var(--surf);border-radius:10px;display:grid;place-items:center;color:var(--blue)}
+.ai{margin-top:10px;font-size:14px;background:var(--surf);border-radius:12px;padding:12px;display:none}
+.ai.on{display:block}
+.ai ul{margin:6px 0 0;padding-left:18px}
+.chipcard{position:sticky;top:84px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--bg);box-shadow:0 10px 30px -18px rgb(10 20 60 / .45)}
+.swatch{background:var(--blue);color:#fff;padding:22px 22px 26px;position:relative}
+.swatch:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:10px;background:repeating-linear-gradient(90deg,var(--sun) 0 18px,transparent 18px 26px)}
+.swatch .lbl{font-size:14px;color:#dfe7ff}
+.price{font:800 clamp(28px,3.2vw,40px)/1.1 Archivo,sans-serif;letter-spacing:-.02em;margin:6px 0 4px}
+.price span{white-space:nowrap}
+.meta{padding:18px 22px;display:grid;gap:10px}
+.line{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.line b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.line.tot{border-top:1px solid var(--line);padding-top:10px;font-weight:600}
+.flags{margin:0;padding:0 22px 18px;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.flags li:before{content:"• ";color:var(--blue)}
+.cta{padding:0 22px 22px;display:grid;gap:8px}
+.bar{display:none}
+.heroBtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgb(255 255 255 / .7)}
+.ico{width:22px;height:22px;flex:none}
+.fotospot{position:relative;background:color-mix(in srgb,var(--sun) 16%,var(--bg));border:2px solid var(--sun);border-radius:16px;padding:18px;margin:-4px -4px 0}
+.fotospot .badge{display:inline-block;background:var(--sun);color:#1b1a10;font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.fotospot h3{display:flex;align-items:center;gap:10px;font-size:22px}
+.fotospot h3 .ico{width:30px;height:30px;color:var(--blue)}
+.fotospot .hint{color:var(--ink);opacity:.8;font-size:15px}
+.drop{border:2px dashed color-mix(in srgb,var(--sun) 70%,var(--line));background:var(--bg)}
+.drop.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--bg))}
+.pick{cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.how{display:flex;align-items:center;gap:12px}
+.how span{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,var(--bg));color:var(--blue);display:grid;place-items:center;flex:none}
+.steps>div:nth-child(3) .how span{background:color-mix(in srgb,var(--sun) 30%,var(--bg));color:#8a6200}
+.how svg{width:24px;height:24px}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}
+.prod{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;align-content:start;background:var(--bg)}
+.prod .can{height:8px;border-radius:99px;background:var(--blue)}
+.prod .q{font:700 22px Archivo,sans-serif}
+.prod .tag{font-size:13px;color:var(--mute)}
+.gama{margin-top:12px}
+.tblw{margin-top:18px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mats{width:100%;border-collapse:collapse;font-size:15px}
+.mats th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);padding:12px 14px;border-bottom:1px solid var(--line)}
+.mats td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mats .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mats tfoot td{font-weight:700;border:0;font-size:16px}
+.mats a{white-space:nowrap;font-weight:600}
+.mats .pq{font-weight:600}
+.pw{display:flex;align-items:center;gap:12px}
+.pw img{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line);flex:none}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px;counter-reset:s}
+.steps>div{border-top:4px solid var(--blue);padding-top:12px}
+.steps>div:nth-child(3){border-color:var(--sun)}
+.steps p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.req{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.form .full{grid-column:1/-1}
+pre.sum{white-space:pre-wrap;background:var(--surf);border-radius:12px;padding:14px;font:14px/1.5 Inter,sans-serif;margin:0}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details p{color:var(--mute);margin:8px 0 0;max-width:70ch}
+.soft{background:var(--surf)}
+footer{background:var(--blue2);color:#e6ecff;font-size:14px}
+footer a{color:#fff}
+.small{font-size:13px;color:var(--mute)}
+.ok{color:var(--ok);font-weight:600}
+@media(max-width:900px){.calc,.req{grid-template-columns:minmax(0,1fr)}.chipcard{position:static}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.mats thead{display:none}.mats tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.mats td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.mats td::before{content:attr(data-l);color:var(--mute);text-align:left}.mats tfoot td:first-child::before{content:none}.mats td.pq{display:block;text-align:left;padding-bottom:8px}.mats td.pq::before{content:none}.pw img{width:64px;height:64px}.mats td:empty{display:none}.nav nav{display:none}.room{grid-template-columns:repeat(3,minmax(0,1fr))}.room .nm{grid-column:1/-1}.grid3,.form{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--blue);color:#fff;padding:10px 16px;gap:10px;align-items:center;justify-content:space-between}.bar b{font:800 20px Archivo,sans-serif;white-space:nowrap}.bar a{color:var(--ink);background:var(--sun);border-radius:10px;padding:8px 12px;text-decoration:none;font-weight:600;font-size:14px}body{padding-bottom:64px}}
+@media(max-width:600px){
+#foto-spot.sinfotos{display:none}
+#foto-spot.sinfotos+.step{border:0;padding-top:6px;margin-top:0}
+.tcards{gap:8px}
+.step h3{margin-bottom:8px}
+.tcard{font-size:14px;border-radius:12px}
+.tcard small{font-size:12px}
+.nav{padding:8px 16px}
+.logo{font-size:19px}
+.logo svg{width:24px;height:24px}
+.hero.band{padding-top:16px;padding-bottom:40px!important}
+.hero .pill{font-size:12px;padding:3px 10px;margin-bottom:8px}
+.hero h1{font-size:27px}
+.hero p{font-size:15px;line-height:1.45;margin-top:8px}
+.heroBtns{margin-top:14px;flex-wrap:nowrap;gap:8px}
+.heroBtns .btn{flex:1;padding:10px 8px;font-size:14px;min-height:44px}
+.heroBtns .ico{width:18px;height:18px}
+.tape{height:8px}
+.panel{padding:12px;margin-top:20px!important}
+.fotospot{padding:12px;margin:0}
+.fotospot .badge{font-size:12px;margin-bottom:4px}
+.fotospot h3{font-size:19px}
+.fotospot h3 .ico{width:24px;height:24px}
+.fotospot .hint{font-size:14px;margin:4px 0 8px}
+.drop{padding:10px;gap:10px}
+.drop .row{margin-top:8px}
+}
+@media(prefers-reduced-motion:no-preference){.price{transition:opacity .25s}.price.upd{opacity:.35}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="#cotizar"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 14 15 4l11 10v12H4z" fill="var(--blue)"/><path d="M4 14 15 4l11 10" fill="none" stroke="var(--sun)" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="17" width="6" height="9" rx="1" fill="var(--sun)"/></svg>CasaLista</a>
+    <nav><a href="#cotizar">Cotizar</a><a href="#pinturas">Pinturas</a><a href="#visita">Pedir visita</a><a href="#como">Cómo funciona</a><a href="#preguntas">Preguntas</a></nav>
+  </div>
+</header>
+
+<section class="hero band" style="padding-bottom:64px">
+  <div class="wrap">
+    <span class="pill">Pintura · CABA y GBA</span>
+    <h1>Cotizá la pintura de tu casa en dos minutos</h1>
+    <p>Subí una foto o cargá tus ambientes, mirá el precio al instante y reservá un pintor de confianza.</p>
+    <div class="heroBtns"><label class="btn sun pick" for="foto"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Cotizar con foto</label><a class="btn ghost" href="#cotizar">Cargar medidas</a></div>
+  </div>
+</section>
+<div class="tape" aria-hidden="true"></div>
+
+<section class="band" id="cotizar" style="padding-top:0">
+  <div class="wrap calc">
+    <div class="panel" style="margin-top:28px">
+      <div class="step sinfotos" id="foto-spot">
+        <div class="fotospot">
+          <span class="badge">Lo más rápido</span>
+          <h3><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Cotizá con fotos</h3>
+          <p class="hint">Sacale fotos a las paredes, al frente o a la reja. Detectamos qué hay que pintar y cómo está, y te damos el precio aunque no tengas medidas.</p>
+          <div class="drop" id="drop">
+            <div id="thumbs" class="thumbs"></div>
+            <div style="flex:1;min-width:200px">
+              <label class="btn pick" for="foto"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Subir o sacar fotos</label>
+              <input type="file" id="foto" accept="image/*" multiple class="vh">
+              <div class="row"><button class="btn alt" id="analizar" type="button" disabled>Analizar foto</button><span class="small" id="aiStatus">Podés subir hasta 6 fotos del mismo trabajo, o arrastrarlas acá.</span></div>
+            </div>
+          </div>
+          <div class="prog" id="prog" hidden><div class="pbar"><i id="pfill"></i></div><span id="ptxt">Cargando…</span></div>
+          <div class="ai" id="aiBox"></div>
+        </div>
+      </div>
+      <div class="step">
+        <h3>¿Qué hay que pintar?</h3>
+        <div class="tcards" id="trabajos"></div>
+      </div>
+
+
+
+      <div class="step">
+        <h3>Medidas</h3>
+        <div class="chips" id="modos"></div>
+        <div id="medidas" style="margin-top:12px"></div>
+      </div>
+
+      <div class="step">
+        <h3>¿Cómo están las superficies?</h3>
+        <p class="hint">Marcá todo lo que veas. Cada arreglo suma mano de obra y materiales.</p>
+        <div class="chips" id="estados"></div>
+        <div id="reparaciones" class="grid3" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <aside class="chipcard" aria-live="polite">
+      <div class="swatch">
+        <div class="lbl">Total estimado: mano de obra + materiales</div>
+        <div class="price" id="precio">—</div>
+        <div class="lbl" id="sup">—</div>
+      </div>
+      <div class="meta" id="detalle"></div>
+      <ul class="flags" id="flags"></ul>
+      <div class="cta">
+        <a class="btn sun" href="#visita">Pedir visita y reservar</a>
+        <a class="btn alt" href="#pinturas">Ver lista de materiales</a>
+        <button class="btn alt" type="button" id="reset">Empezar de nuevo</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="band soft" id="pinturas">
+  <div class="wrap">
+    <h2>Materiales para tu trabajo</h2>
+    <p class="hint" style="font-size:16px;max-width:70ch">Todo lo que hace falta comprar según las medidas y el estado de las paredes: pintura para dos manos con un 10% extra, preparación y herramientas. Lo pedís en Mercado Libre y te llega a tu casa.</p>
+    <div class="chips gama" id="gamas"></div>
+    <div class="tblw"><table class="stack mats"><thead><tr><th>Producto</th><th>Para</th><th>Cantidad</th><th class="n">Precio</th><th class="n">Subtotal</th><th></th></tr></thead><tbody id="prods"></tbody><tfoot><tr><td colspan="4">Total materiales aproximado</td><td class="n" id="matSum"></td><td></td></tr></tfoot></table></div>
+    <p class="small" id="matTot" style="margin-top:14px"></p>
+  </div>
+</section>
+
+<section class="band" id="visita">
+  <div class="wrap req">
+    <div>
+      <h2>Pedí la visita</h2>
+      <p class="hint" style="font-size:16px">Un pintor de nuestra cartera va a tu casa, mide y te confirma el precio final. La visita se descuenta del trabajo si lo contratás.</p>
+      <form class="form" id="pedido" novalidate>
+        <div><label for="nom">Nombre</label><input id="nom" autocomplete="name" required></div>
+        <div><label for="tel">WhatsApp</label><input id="tel" type="tel" autocomplete="tel" placeholder="11 2345 6789" required></div>
+        <div><label for="zona">Zona</label><select id="zona"></select></div>
+        <div><label for="barrio">Barrio o localidad</label><input id="barrio" placeholder="Ej.: Caballito"></div>
+        <div><label for="cuando">¿Cuándo te viene bien?</label><select id="cuando"><option>Lo antes posible</option><option>Esta semana</option><option>Próxima semana</option><option>Este mes</option><option>Todavía no sé</option></select></div>
+        <div><label for="franja">Horario de visita</label><select id="franja"><option>Mañana</option><option>Tarde</option><option>Indistinto</option></select></div>
+        <div class="full"><label for="nota">Algo más que tengamos que saber</label><textarea id="nota" placeholder="Ej.: hay una mancha de humedad en el baño, el edificio tiene ascensor"></textarea></div>
+        <div class="full row" style="margin:0"><button class="btn" type="submit">Enviar por WhatsApp</button><button class="btn alt" type="button" id="copiar">Copiar resumen</button><a class="btn sun" id="mp" target="_blank" rel="noopener" hidden>Pagar la visita</a></div>
+        <p class="small full" id="formMsg" role="status"></p>
+      </form>
+    </div>
+    <div>
+      <h3 style="margin-bottom:10px">Así nos llega tu pedido</h3>
+      <pre class="sum" id="resumen"></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="como">
+  <div class="wrap">
+    <h2>Cómo funciona</h2>
+    <div class="steps">
+      <div><div class="how"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H4zM8 20h8M12 16v4"/><path d="M8 10l2 2 4-4"/></svg></span><h3>Cotizás online</h3></div><p>Ves el rango de mano de obra y los materiales que necesitás, sin compromiso.</p></div>
+      <div><div class="how"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></span><h3>Pintor en tu casa</h3></div><p>Pedís la visita. El pintor mide, revisa las paredes y te confirma el precio.</p></div>
+      <div><div class="how"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></span><h3>Reservás con el 15%</h3></div><p>Con el precio cerrado pagás la reserva online y queda agendada la fecha. La visita ya pagada se descuenta.</p></div>
+      <div><div class="how"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg></span><h3>El resto, con el pintor</h3></div><p>El saldo lo arreglás directo con el pintor cuando arranca o termina el trabajo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="preguntas">
+  <div class="wrap" style="max-width:860px;margin:0 auto">
+    <h2 style="margin-bottom:8px">Preguntas frecuentes</h2>
+    <details open><summary>¿El precio incluye la pintura?</summary><p>El pintor cobra la mano de obra y los materiales los comprás vos, como es habitual en Buenos Aires. Por eso te mostramos el total aproximado de las dos cosas y la lista de qué comprar, con links a Mercado Libre.</p></details>
+    <details><summary>¿Por qué un rango y no un precio exacto?</summary><p>Porque el estado real de las paredes, la altura y el acceso solo se ven en persona. En la visita el pintor te confirma el número final antes de que pagues la reserva.</p></details>
+    <details><summary>¿Cuánto cuesta la visita?</summary><p id="faqVisita"></p></details>
+    <details><summary>¿Qué pasa si cancelo?</summary><p>Si el pintor no puede ir, te devolvemos la reserva o te asignamos otro. Si cancelás vos con anticipación, te la guardamos como crédito para otra fecha.</p></details>
+    <details><summary>¿Hacen humedad, andamios o trabajos en altura?</summary><p>Sí, pero no entran en el cálculo online: el tratamiento de humedad y el andamio o silleta se cotizan aparte en la visita.</p></details>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between">
+    <div><b style="font:800 20px Archivo,sans-serif;color:#fff">CasaLista</b><br>Pintores de confianza en CABA y GBA. Pronto, más oficios para tu casa.</div>
+    <div id="pie">Valores de referencia de mediados de 2026 para el AMBA. El precio final lo confirma el pintor en la visita.</div>
+  </div>
+</footer>
+
+<div class="bar" id="bar" aria-hidden="true" hidden><div><div style="font-size:12px;opacity:.85">Total estimado</div><b id="barPrecio">—</b></div><a href="#visita">Pedir visita</a></div>
+
+<script>
+{
+/* ===== CONFIGURACIÓN: editá estos valores ===== */
+const CONFIG = {
+  whatsapp: "",            // número con código de país sin + (ej. 5491123456789). Vacío: WhatsApp pide elegir contacto
+  mpVisita: "",            // link de pago de Mercado Pago para la visita. Vacío: se oculta el botón
+  webhookFoto: "",         // URL de n8n que analiza la foto fuera de Claude (devuelve el mismo JSON)
+  visita: 25000,           // precio de la visita, se descuenta del trabajo
+  reserva: 0.15,           // seña sobre la mano de obra confirmada
+  minimo: 120000,          // trabajo mínimo de mano de obra (estimado)
+  redondeo: 5000,
+  manos: 2,
+  // Margen del rango según qué tan seguras son las medidas
+  margen: { m2: 0.10, detalle: 0.12, foto: 0.25 },
+  // Mano de obra $/m² AMBA (punto medio de referencias 2026). Reemplazalos por lo que cobran tus pintores.
+  tarifa: { paredes: 6750, cielo: 8750, frente: 8250, rejas: 8000 },
+  // Preparación $/m²: fisuras y enduido sobre toda la superficie; revoque y humedad sobre los m² afectados
+  arreglo: { fisuras: 1750, enduido: 6000, revoque: 20000, humedad: 15500 },
+  pisos: { 1: 1, 2: 1.2 },            // recargo por altura en frentes con escalera o andamio (estimado)
+  // Silleta (3 pisos o más). Calibrado con un trabajo real en AMBA, nov 2026: ~48 m² de lateral,
+  // hidrolavado, 3 manos de poliuretánica y revoque chico = $1.700.000 de mano de obra en 3 días.
+  silleta: { m2: 34000, minimo: 850000, manos: 3, rend: 6 },
+  // rend = m² por litro (o por unidad) y por mano
+  pintura: {
+    paredes: { rend: 10, economica: {n:"Alba Constructor Interior 20 L", u:20, p:104899}, media: {n:"Sherwin Williams Loxon Pro Mate 20 L", u:20, p:169000}, premium: {n:"Alba Albalatex Ultralavable 20 L", u:20, p:199900} },
+    cielo:   { rend: 8,  economica: {n:"Casablanca Cielo Raso Antihongo 20 L", u:20, p:91960}, media: {n:"Alba Cielorraso Antihongo Permanente 20 L", u:20, p:124900}, premium: {n:"Sherwin Williams Loxon Cielorraso 20 L", u:20, p:210490} },
+    frente:  { rend: 8,  economica: {n:"Polacrin Membrana Líquida Frentes 20 L", u:20, p:128687}, media: {n:"Recuplast Frentes Impermeabilizante 20 L", u:20, p:208200}, premium: {n:"Venier Supercapa Frentes 20 L", u:20, p:217459} },
+    rejas:   { rend: 10, economica: {n:"Esmalte 3 en 1 Castel Baronia 4 L", u:4, p:48291}, media: {n:"Esmalte 3 en 1 Tersuave 4 L", u:4, p:56999}, premium: {n:"Esmalte 3 en 1 Petrilac 4 L", u:4, p:64750} }
+  },
+  aux: {
+    fijador: {n:"Sellador fijador al agua Andina 4 L", u:4, p:21346, rend:40, para:"Fijar antes de pintar"},
+    masilla: {n:"Recuplast masilla sella grietas 1 kg", u:1, p:14070, rend:30, para:"Tapar fisuras y agujeros"},
+    enduido: {n:"Enduido interior Colorín Comodín 20 L", u:20, p:64456, para:"Emparejar la pared"},
+    revoque: {n:"Weber Mix I revoque 2 en 1 30 kg", u:1, p:13224, para:"Reparar revoque"},
+    humedad: {n:"Recublock antihumedad Sinteplast 4 L", u:4, p:94800, rend:6, para:"Bloquear la humedad"},
+    kit:     {n:"Kit pintor: rodillos, pincel, bandeja, cinta y lija", u:1, p:30968, para:"Herramientas"}
+  },
+  afiliados: {}   // links de afiliado de ML por nombre de producto. Si falta, va a la búsqueda de ML
+};
+
+const TRAB = [
+  {id:"interior", t:"Interior", s:"Paredes y cielorrasos", img:"interior.jpg"},
+  {id:"frente", t:"Frente o exterior", s:"Fachada, patio, medianera", img:"frente.jpg"},
+  {id:"rejas", t:"Rejas y aberturas", s:"Metal o madera", img:"rejas.jpg"}
+];
+const MODOS = [{id:"detalle", t:"Por ambiente"}, {id:"m2", t:"Ya sé los m²"}, {id:"foto", t:"No sé, usar la foto"}];
+const PROB = [
+  {id:"fisuras", t:"Fisuras o agujeros", s:"Se masillan y lijan"},
+  {id:"enduido", t:"Pared despareja", s:"Enduido completo"},
+  {id:"revoque", t:"Revoque roto o flojo", s:"Hay que reparar"},
+  {id:"humedad", t:"Humedad", s:"Manchas, pintura que se sale"}
+];
+const PRESETS = [["Ambiente","",""],["Dormitorio",3,3.2],["Living",4,5],["Cocina",3,2.8],["Baño",2,1.8],["Pasillo",1.2,4]];
+const ZONAS = ["CABA","GBA Norte","GBA Oeste","GBA Sur"];
+const GAMAS = [{id:"economica",t:"Económica"},{id:"media",t:"Calidad media"},{id:"premium",t:"Premium"}];
+
+const INIT = () => ({
+  trabajo:"interior", modo:"detalle", gama:"media", cielo:true,
+  prob:{fisuras:false, enduido:false, revoque:false, humedad:false}, revM2:"", humM2:"",
+  rooms:[], frente:{ancho:"",alto:"",ab:"",pisos:1}, m2:"", rejasM2:"", ai:null
+});
+const S = INIT();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => "$" + Math.round(n).toLocaleString("es-AR");
+const rnd = n => Math.round(n / CONFIG.redondeo) * CONFIG.redondeo;
+const num = v => Math.max(0, parseFloat(String(v).replace(",", ".")) || 0);
+const m2txt = n => n.toFixed(n < 10 ? 1 : 0).replace(".", ",") + " m²";
+
+function chips(el, list, key){
+  el.innerHTML = list.map(o => `<button type="button" class="chip" data-v="${o.id}" aria-pressed="${S[key]===o.id}">${o.t}${o.s?`<small>${o.s}</small>`:""}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".chip"); if(!b) return; S[key] = b.dataset.v; render(); };
+}
+function tcards(){
+  const el = $("trabajos");
+  el.innerHTML = TRAB.map(o => `<button type="button" class="tcard" data-v="${o.id}" aria-pressed="${S.trabajo===o.id}"><img src="${o.img}" alt="" loading="lazy"><b>${o.t}</b><small>${o.s}</small></button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".tcard"); if(!b) return; S.trabajo = b.dataset.v; render(); };
+}
+function probChips(){
+  const el = $("estados");
+  el.innerHTML = PROB.map(o => `<button type="button" class="chip" data-v="${o.id}" aria-pressed="${!!S.prob[o.id]}">${o.t}<small>${o.s}</small></button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".chip"); if(!b) return; S.prob[b.dataset.v] = !S.prob[b.dataset.v]; render(); };
+}
+
+/* superficies: cada una [min, max] en m² */
+function areas(){
+  const out = {paredes:[0,0], cielo:[0,0], frente:[0,0], rejas:[0,0]};
+  const both = (k, v) => out[k] = [v, v];
+  if (S.modo === "foto"){
+    if (!S.ai) return out;
+    const list = Array.isArray(S.ai.trabajos) && S.ai.trabajos.length ? S.ai.trabajos
+      : (num(S.ai.m2_max) ? [{tipo:S.ai.trabajo || S.trabajo, m2_min:S.ai.m2_min, m2_max:S.ai.m2_max}] : []);
+    list.forEach(t => {
+      const k = t.tipo === "interior" ? "paredes" : t.tipo;
+      if (!out[k] || !num(t.m2_max)) return;
+      out[k] = [out[k][0] + num(t.m2_min || t.m2_max), out[k][1] + num(t.m2_max)];
+    });
+    if (out.paredes[1] && S.cielo && num(S.ai.cielo_m2)) both("cielo", num(S.ai.cielo_m2));
+    return out;
+  }
+  if (S.trabajo === "interior"){
+    if (S.modo === "m2"){ both("paredes", num(S.m2)); return out; }
+    let w = 0, c = 0;
+    S.rooms.forEach(r => { w += Math.max(0, 2*(num(r.l)+num(r.a))*num(r.h) - num(r.p)*1.8 - num(r.v)*1.5); c += num(r.l)*num(r.a); });
+    both("paredes", w); if (S.cielo) both("cielo", c);
+  } else if (S.trabajo === "frente"){
+    both("frente", S.modo === "m2" ? num(S.m2) : Math.max(0, num(S.frente.ancho)*num(S.frente.alto) - num(S.frente.ab)*1.8));
+  } else {
+    both("rejas", num(S.modo === "m2" ? S.m2 : S.rejasM2));
+  }
+  return out;
+}
+const mid = a => (a[0] + a[1]) / 2;
+
+function quote(){
+  const A = areas(), T = CONFIG.tarifa, R = CONFIG.arreglo, items = [], flags = [];
+  const base = mid(A.paredes) + mid(A.cielo) + mid(A.frente);       // superficie que se prepara
+  const muro = mid(A.paredes) + mid(A.frente);                       // paredes donde puede haber revoque o humedad
+  const sill = mid(A.frente) > 0 && S.frente.pisos === 3;
+  const alto = mid(A.frente) > 0 && !sill ? (CONFIG.pisos[S.frente.pisos] || 1) : 1;
+  const add = (label, qty, unit, price) => { if (qty > 0) items.push({label, qty, unit, price, sub: qty * price}); };
+  add("Pintura de paredes", mid(A.paredes), "m²", T.paredes);
+  add("Pintura de cielorrasos", mid(A.cielo), "m²", T.cielo);
+  if (sill) add("Pintura con silleta (hidrolavado + 3 manos)", mid(A.frente), "m²", CONFIG.silleta.m2);
+  else add("Pintura de frente", mid(A.frente), "m²", T.frente * alto);
+  add("Rejas y aberturas", mid(A.rejas), "m²", T.rejas);
+  const revM2 = S.prob.revoque ? (num(S.revM2) || Math.round(muro * 0.1 * 10) / 10) : 0;
+  const humM2 = S.prob.humedad ? (num(S.humM2) || Math.round(muro * 0.1 * 10) / 10) : 0;
+  if (base > 0){
+    if (S.prob.fisuras) add("Masillado de fisuras", base, "m²", R.fisuras);
+    if (S.prob.enduido) add("Enduido completo y lijado", mid(A.paredes) + mid(A.frente), "m²", R.enduido);
+    if (S.prob.revoque) add("Reparación de revoque", revM2, "m²", R.revoque);
+    if (S.prob.humedad) add("Tratamiento de humedad", humM2, "m²", R.humedad);
+  }
+  const k = CONFIG.margen[S.modo] || .12;
+  let sum = items.reduce((s, i) => s + i.sub, 0);
+  let lo = sum * (1 - k), hi = sum * (1 + k);
+  const total = A.paredes[1] + A.cielo[1] + A.frente[1] + A.rejas[1];
+  const minimo = sill ? CONFIG.silleta.minimo : CONFIG.minimo;
+  if (total && hi < minimo){ lo = hi = minimo; flags.push(`Aplica el trabajo mínimo ${sill ? "con silleta " : ""}de ${fmt(minimo)}.`); }
+  if (sill) flags.push("Trabajo con silleteros: incluye hidrolavado de toda la superficie y 3 manos de pintura poliuretánica. Lo hacen silleteros con equipo y seguro para trabajo en altura.");
+  else if (mid(A.frente) > 0 && S.frente.pisos === 2) flags.push("Incluye recargo por altura; el andamio se coordina en la visita.");
+  if (S.prob.humedad) flags.push("Si la humedad viene de una pérdida o de los cimientos, primero hay que resolver la causa.");
+  if (S.modo === "foto") flags.push("Superficie estimada desde la foto: el rango se achica cuando el pintor mide.");
+  return {A, items, sum, lo:rnd(lo), hi:rnd(hi), k, flags, total, revM2, humM2};
+}
+
+function materiales(q){
+  const P = CONFIG.pintura[S.trabajo === "interior" ? "paredes" : S.trabajo], X = CONFIG.aux, out = [];
+  const IMG = {paredes:"balde", cielo:"balde", frente:"frentes", rejas:"esmalte"};
+  const put = (pr, para, cant, img) => { if (cant > 0) out.push({pr, para, img: "m/" + img + ".jpg", n: Math.max(1, Math.ceil(cant)), sub: Math.max(1, Math.ceil(cant)) * pr.p}); };
+  const paint = (k, label) => {
+    const a = mid(q.A[k]); if (!a) return;
+    const sill = k === "frente" && S.frente.pisos === 3;
+    const conf = CONFIG.pintura[k], pr = sill ? conf.premium : conf[S.gama];
+    const L = a * (sill ? CONFIG.silleta.manos : CONFIG.manos) / (sill ? CONFIG.silleta.rend : conf.rend) * 1.1;
+    put(pr, `${label} · ${Math.round(L)} L`, L / pr.u, IMG[k]);
+  };
+  const wall = mid(q.A.paredes) + mid(q.A.frente), base = wall + mid(q.A.cielo);
+  if (base){
+    if (S.prob.humedad && q.humM2) put(X.humedad, `${X.humedad.para} · ${m2txt(q.humM2)}`, q.humM2 * 2 / X.humedad.rend / X.humedad.u, "humedad");
+    if (S.prob.revoque && q.revM2) put(X.revoque, `${X.revoque.para} · ${m2txt(q.revM2)}`, q.revM2 / X.revoque.u, "revoque");
+    if (S.prob.enduido) put(X.enduido, `${X.enduido.para} · ${Math.round(wall * .5)} L`, wall * .5 / X.enduido.u, "enduido");
+    if (S.prob.fisuras) put(X.masilla, X.masilla.para, base / X.masilla.rend / X.masilla.u, "masilla");
+    put(X.fijador, X.fijador.para, base / X.fijador.rend / X.fijador.u, "fijador");
+  }
+  paint("paredes", "Paredes"); paint("cielo", "Cielorrasos"); paint("frente", "Frente"); paint("rejas", "Rejas");
+  if (q.total) put(X.kit, X.kit.para, 1, "kit");
+  const link = pr => CONFIG.afiliados[pr.n] || "https://listado.mercadolibre.com.ar/" + encodeURIComponent(pr.n.toLowerCase().replace(/[:,]/g,"").replace(/\s+/g,"-"));
+  $("prods").innerHTML = out.length ? out.map(o => `<tr>
+    <td data-l="Producto" class="pq"><div class="pw"><img src="${o.img}" alt="" loading="lazy"><span>${esc(o.pr.n)}</span></div></td><td data-l="Para">${esc(o.para)}</td>
+    <td data-l="Cantidad">${o.n} ${o.pr.u === 1 ? (o.pr === X.revoque ? (o.n>1?"bolsas":"bolsa") : (o.pr === X.kit ? "kit" : "u.")) : (o.n>1?"latas":"lata")}</td>
+    <td data-l="Precio" class="n">${fmt(o.pr.p)}</td><td data-l="Subtotal" class="n">${fmt(o.sub)}</td>
+    <td><a href="${esc(link(o.pr))}" target="_blank" rel="noopener">Ver en ML</a></td></tr>`).join("")
+    : `<tr><td colspan="6">Cargá las medidas para ver qué materiales necesitás.</td></tr>`;
+  const sum = out.reduce((s,o) => s + o.sub, 0);
+  $("matSum").textContent = sum ? fmt(sum) : "—";
+  $("matTot").textContent = "Precios de publicaciones de Mercado Libre relevados en noviembre de 2026; pueden variar según el vendedor.";
+  return {out, sum};
+}
+
+const ALTURA = `<label for="fp" style="margin-top:10px">Altura del frente</label><select id="fp"><option value="1">Planta baja (escalera)</option><option value="2">Hasta 2 pisos (andamio)</option><option value="3">3 pisos o más (silleta)</option></select>`;
+function bindAltura(){ const f = $("fp"); if (!f) return; f.value = S.frente.pisos; f.onchange = e => { S.frente.pisos = +e.target.value; render(false); }; }
+function medidas(){
+  const el = $("medidas");
+  el.oninput = null; el.onclick = null;
+  if (S.modo === "foto"){
+    const A = areas(), nm = {paredes:"Paredes interiores", cielo:"Cielorrasos", frente:"Frente o exterior", rejas:"Rejas y aberturas"};
+    const parts = Object.keys(nm).filter(k => A[k][1]).map(k => `<li>${nm[k]}: ${A[k][0] === A[k][1] ? Math.round(A[k][1]) : Math.round(A[k][0]) + "–" + Math.round(A[k][1])} m²</li>`);
+    el.innerHTML = parts.length
+      ? `<p class="ok" style="margin:0">Detectamos en las fotos:</p><ul style="margin:6px 0 0;padding-left:20px">${parts.join("")}</ul>
+        ${A.frente[1] || S.trabajo === "frente" ? ALTURA : ""}
+        ${A.paredes[1] ? `<label class="check"><input type="checkbox" id="cielo" ${S.cielo?"checked":""}> Incluir cielorrasos</label>` : ""}`
+      : `<p class="hint">Subí fotos arriba y tocá “Analizar”. Mientras tanto no hay superficie para calcular.</p>`;
+    bindAltura();
+    if ($("cielo")) $("cielo").onchange = e => { S.cielo = e.target.checked; render(false); };
+  } else if (S.modo === "m2"){
+    el.innerHTML = `<label for="m2">${S.trabajo==="interior"?"m² de paredes a pintar":S.trabajo==="frente"?"m² de frente":"m² de rejas y aberturas"}</label><input id="m2" inputmode="decimal" value="${esc(S.m2)}">${S.trabajo==="frente" ? ALTURA : ""}`;
+    $("m2").oninput = e => { S.m2 = e.target.value; render(false); };
+    bindAltura();
+  } else if (S.trabajo === "interior"){
+    el.innerHTML = `<div class="rooms">${S.rooms.map((r,i)=>`<div class="room" data-i="${i}">
+      <div class="nm"><label for="rn${i}">Ambiente</label><input id="rn${i}" data-k="n" value="${esc(r.n)}"></div>
+      <div><label for="rl${i}">Largo m</label><input id="rl${i}" data-k="l" inputmode="decimal" value="${esc(r.l)}"></div>
+      <div><label for="ra${i}">Ancho m</label><input id="ra${i}" data-k="a" inputmode="decimal" value="${esc(r.a)}"></div>
+      <div><label for="rh${i}">Alto m</label><input id="rh${i}" data-k="h" inputmode="decimal" value="${esc(r.h)}"></div>
+      <div><label for="rp${i}">Puertas</label><input id="rp${i}" data-k="p" inputmode="numeric" value="${esc(r.p)}"></div>
+      <div><label for="rv${i}">Ventanas</label><input id="rv${i}" data-k="v" inputmode="numeric" value="${esc(r.v)}"></div>
+      <button class="x" type="button" data-del="${i}" aria-label="Quitar ${esc(r.n)}">×</button></div>`).join("")}</div>
+      ${S.rooms.length ? "" : `<p class="hint">Agregá los ambientes a pintar. Los tamaños típicos se cargan solos y los podés corregir.</p>`}
+      <div class="row">${PRESETS.map((p,i)=>`<button type="button" class="btn alt" data-pre="${i}">+ ${p[0]}</button>`).join("")}</div>
+      <label class="check"><input type="checkbox" id="cielo" ${S.cielo?"checked":""}> Incluir cielorrasos</label>`;
+    el.oninput = e => { const r = e.target.closest(".room"); if (r && e.target.dataset.k){ S.rooms[r.dataset.i][e.target.dataset.k] = e.target.value; render(false); } };
+    el.onclick = e => {
+      const d = e.target.dataset;
+      if (d.del !== undefined){ S.rooms.splice(+d.del,1); render(); }
+      if (d.pre !== undefined){ const p = PRESETS[+d.pre]; S.rooms.push({n:p[0],l:p[1],a:p[2],h:2.6,p:1,v:1}); render(); const i = S.rooms.length - 1; const f = $(p[1] === "" ? "rl" + i : "rn" + i); if (f) f.focus(); }
+    };
+    $("cielo").onchange = e => { S.cielo = e.target.checked; render(false); };
+  } else if (S.trabajo === "frente"){
+    el.innerHTML = `<div class="grid3">
+      <div><label for="fa">Ancho del frente m</label><input id="fa" data-k="ancho" inputmode="decimal" value="${esc(S.frente.ancho)}"></div>
+      <div><label for="fh">Alto m</label><input id="fh" data-k="alto" inputmode="decimal" value="${esc(S.frente.alto)}"></div>
+      <div><label for="fb">Puertas y ventanas</label><input id="fb" data-k="ab" inputmode="numeric" value="${esc(S.frente.ab)}"></div></div>
+      ${ALTURA}`;
+    el.oninput = e => { if (e.target.dataset.k){ S.frente[e.target.dataset.k] = e.target.value; render(false); } };
+    bindAltura();
+  } else {
+    el.innerHTML = `<label for="rj">m² aproximados de rejas y aberturas</label><input id="rj" inputmode="decimal" value="${esc(S.rejasM2)}"><p class="hint">Una reja de ventana común tiene entre 1,5 y 2 m² por cada cara.</p>`;
+    $("rj").oninput = e => { S.rejasM2 = e.target.value; render(false); };
+  }
+}
+
+function reparaciones(q){
+  const el = $("reparaciones"), f = [];
+  if (!(mid(q.A.paredes) + mid(q.A.cielo) + mid(q.A.frente))){ el.innerHTML = `<p class="hint" style="grid-column:1/-1">En rejas el pintor lija y aplica esmalte 3 en 1, que ya trae convertidor de óxido.</p>`; return; }
+  if (S.prob.revoque) f.push(`<div><label for="revM2">m² de revoque a reparar</label><input id="revM2" inputmode="decimal" placeholder="${esc(String(q.revM2).replace(".",","))}" value="${esc(S.revM2)}"></div>`);
+  if (S.prob.humedad) f.push(`<div><label for="humM2">m² con humedad</label><input id="humM2" inputmode="decimal" placeholder="${esc(String(q.humM2).replace(".",","))}" value="${esc(S.humM2)}"></div>`);
+  el.innerHTML = f.join("") + (f.length ? `<p class="small" style="grid-column:1/-1;margin:0">Si no sabés cuánto, dejalo vacío y calculamos un 10% de la pared.</p>` : "");
+  ["revM2","humM2"].forEach(id => { const i = $(id); if (i) i.oninput = e => { S[id] = e.target.value; render(false, true); }; });
+}
+
+function resumen(q, m){
+  const t = TRAB.find(x => x.id === S.trabajo).t;
+  const probs = PROB.filter(p => S.prob[p.id]).map(p => p.t).join(", ") || "Sin arreglos";
+  const r = [`Hola CasaLista, quiero una visita.`, ``, `Trabajo: ${t}`, `Estado: ${probs}`];
+  q.items.forEach(i => r.push(`${i.label}: ${m2txt(i.qty)}`));
+  if (S.trabajo === "interior" && S.modo === "detalle") r.push(`Ambientes: ${S.rooms.map(x => `${x.n} ${x.l}x${x.a}`).join(", ")}`);
+  if (q.total){ r.push(`Mano de obra estimada: ${fmt(q.lo)} a ${fmt(q.hi)}`, `Materiales aprox. (${GAMAS.find(g=>g.id===S.gama).t.toLowerCase()}): ${fmt(m.sum)}`); }
+  r.push(``, `Nombre: ${$("nom").value || "-"}`, `WhatsApp: ${$("tel").value || "-"}`, `Zona: ${$("zona").value} - ${$("barrio").value || "-"}`, `Cuándo: ${$("cuando").value}, ${$("franja").value}`);
+  if ($("nota").value) r.push(`Nota: ${$("nota").value}`);
+  if (S.ai && S.ai.observaciones) r.push(`Foto: ${[].concat(S.ai.observaciones).join("; ")}`);
+  return r.join("\n");
+}
+
+function render(full = true, keepRep = false){
+  tcards(); chips($("modos"), MODOS, "modo"); probChips(); chips($("gamas"), GAMAS, "gama");
+  if (full) medidas();
+  const q = quote(), m = materiales(q), p = $("precio");
+  if (!keepRep) reparaciones(q);
+  p.classList.add("upd"); setTimeout(() => p.classList.remove("upd"), 120);
+  const tLo = q.lo + m.sum, tHi = q.hi + m.sum, same = tLo === tHi;
+  p.innerHTML = q.total ? (same ? `<span>${fmt(tLo)}</span>` : `<span>${fmt(tLo)}</span> – <span>${fmt(tHi)}</span>`) : "Cargá las medidas";
+  $("bar").hidden = !q.total;
+  $("barPrecio").textContent = q.total ? (same ? fmt(tLo) : `${fmt(tLo)} – ${fmt(tHi)}`) : "—";
+  $("sup").textContent = q.total ? `Mano de obra ${q.lo===q.hi?fmt(q.lo):fmt(q.lo)+" – "+fmt(q.hi)} · materiales ≈ ${fmt(m.sum)}` : "Sin superficie todavía";
+  $("detalle").innerHTML = q.total ? q.items.map(i => `<div class="line"><span>${esc(i.label)} · ${m2txt(i.qty)}</span><b>${fmt(rnd(i.sub))}</b></div>`).join("") +
+    `<div class="line tot"><span>Mano de obra (±${Math.round(q.k*100)}%)</span><b>${q.lo===q.hi?fmt(q.lo):fmt(q.lo)+" – "+fmt(q.hi)}</b></div>
+    <div class="line"><span>Materiales (${GAMAS.find(g=>g.id===S.gama).t.toLowerCase()})</span><b>≈ ${fmt(m.sum)}</b></div>
+    <div class="line tot"><span>Visita (se descuenta)</span><b>${fmt(CONFIG.visita)}</b></div>
+    <div class="line"><span>Reserva ${Math.round(CONFIG.reserva*100)}% de la mano de obra</span><b>${fmt(rnd(q.lo*CONFIG.reserva))} – ${fmt(rnd(q.hi*CONFIG.reserva))}</b></div>` : "";
+  $("flags").innerHTML = q.flags.map(f => `<li>${esc(f)}</li>`).join("");
+  $("resumen").textContent = resumen(q, m);
+  $("faqVisita").textContent = `La visita cuesta ${fmt(CONFIG.visita)} y se descuenta del trabajo si lo contratás. Si no contratás, cubre el viaje y el tiempo del pintor.`;
+}
+
+/* foto */
+let fotos = [], sample = null;
+let MAXF = 6;
+function thumbs(){
+  $("thumbs").innerHTML = fotos.map((f,i) => `<div class="th"><img src="${f.url}" alt="Foto ${i+1}"><button type="button" data-rm="${i}" aria-label="Quitar foto ${i+1}">×</button></div>`).join("");
+  const ok = sample || CONFIG.webhookFoto;
+  $("analizar").disabled = !(fotos.length && ok);
+  $("foto-spot").classList.toggle("sinfotos", !fotos.length);
+  $("analizar").textContent = fotos.length > 1 ? `Analizar ${fotos.length} fotos` : "Analizar foto";
+  $("aiStatus").textContent = !fotos.length ? `Podés subir hasta ${MAXF} fotos del mismo trabajo, o arrastrarlas acá.`
+    : ok ? (fotos.length < MAXF ? "Listo para analizar. Podés sumar más fotos." : `Llegaste al máximo de ${MAXF} fotos.`)
+    : "El análisis automático no está disponible acá; cargá las medidas a mano.";
+}
+async function achicar(f){
+  const img = await createImageBitmap(f), k = Math.min(1, 1024 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", .82));
+}
+function prog(txt, pct){
+  const p = $("prog"), bar = p.querySelector(".pbar");
+  if (txt === null){ p.hidden = true; return; }
+  p.hidden = false; $("ptxt").innerHTML = `<span class="spin"></span>${esc(txt)}`;
+  bar.classList.toggle("ind", pct == null); $("pfill").style.width = pct == null ? "" : pct + "%";
+}
+async function cargar(list){
+  const fs = [...(list || [])].filter(f => /^image\//.test(f.type)).slice(0, MAXF - fotos.length);
+  if (!fs.length) return;
+  $("foto-spot").classList.remove("sinfotos");
+  $("foto-spot").scrollIntoView({behavior:"smooth", block:"start"});
+  $("analizar").disabled = true;
+  for (let i = 0; i < fs.length; i++){
+    prog(`Cargando foto ${i + 1} de ${fs.length}…`, Math.round(i / fs.length * 100));
+    $("thumbs").insertAdjacentHTML("beforeend", `<div class="th load" id="ld"><span class="spin" style="margin:0"></span></div>`);
+    try { const blob = await achicar(fs[i]); fotos.push({blob, url: URL.createObjectURL(blob)}); } catch {}
+    thumbs();
+  }
+  prog(`${fotos.length > 1 ? fotos.length + " fotos listas" : "Foto lista"}`, 100);
+  setTimeout(() => prog(null), 900);
+  thumbs();
+}
+function reset(){
+  Object.assign(S, INIT());
+  fotos.forEach(f => URL.revokeObjectURL(f.url)); fotos = []; thumbs();
+  const box = $("aiBox"); box.classList.remove("on"); box.innerHTML = "";
+  ["nom","tel","barrio","nota"].forEach(id => $(id).value = ""); $("formMsg").textContent = "";
+  render(); document.getElementById("cotizar").scrollIntoView({behavior:"smooth"});
+}
+$("reset").onclick = reset;
+$("thumbs").onclick = e => { const i = e.target.dataset.rm; if (i === undefined) return; URL.revokeObjectURL(fotos[+i].url); fotos.splice(+i, 1); thumbs(); };
+$("foto").onchange = e => { cargar(e.target.files); e.target.value = ""; };
+const dz = $("drop");
+["dragenter","dragover"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave","drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove("over"); }));
+dz.addEventListener("drop", e => cargar(e.dataTransfer.files));
+
+const PROMPT = `Sos un pintor y albañil profesional de Buenos Aires. Te paso una o varias fotos del MISMO trabajo (pueden ser distintas paredes o ambientes). Analizalas juntas y respondé SOLO un JSON con estas claves:
+{"trabajo":"interior"|"frente"|"rejas","trabajos":[{"tipo":"interior"|"frente"|"rejas","m2_min":número,"m2_max":número}],"pisos":1|2|3,"problemas":{"fisuras":bool,"enduido":bool,"revoque":bool,"humedad":bool},"revoque_m2":número,"humedad_m2":número,"superficies":[texto corto],"observaciones":[hasta 4 textos cortos en español rioplatense sobre la preparación necesaria],"m2_min":número,"m2_max":número,"cielo_m2":número o null,"confianza":"baja"|"media"|"alta"}
+fisuras: agujeros o grietas finas a masillar. enduido: pared despareja que necesita enduido completo. revoque: revoque roto, flojo, caído o con ladrillo a la vista. humedad: manchas, salitre, ampollas o pintura descascarada por agua.
+trabajos: un elemento por cada tipo de trabajo distinto que aparezca (por ejemplo paredes interiores y además una reja), con su superficie; "trabajo" es el principal. pisos: altura del frente o pared exterior a pintar: 1 = planta baja o se alcanza con escalera, 2 = hasta dos pisos (andamio), 3 = tres pisos o más, edificio o pared alta que requiere silleta; usá 1 si no hay exterior.
+m2_min y m2_max: superficie total a pintar que se ve sumando todas las fotos, sin contar dos veces la misma pared, con un rango honesto. revoque_m2 y humedad_m2: m² afectados aproximados (0 si no hay). Si no es un trabajo de pintura, confianza "baja" y m2 0.`;
+$("analizar").onclick = async () => {
+  if (!fotos.length) return; const b = $("analizar"); b.disabled = true; $("aiStatus").textContent = "";
+  b.innerHTML = `<span class="spin"></span>Analizando…`;
+  const pasos = ["Mirando las fotos…", "Detectando qué hay que pintar…", "Revisando el estado de las paredes…", "Estimando los m²…", "Armando el presupuesto…"];
+  let paso = 0; prog(pasos[0]);
+  const tic = setInterval(() => { paso = Math.min(paso + 1, pasos.length - 1); prog(pasos[paso]); }, 2500);
+  try {
+    let r;
+    if (sample){ r = await sample.json(PROMPT, {images:fotos.map(f => f.blob), modelTier:"default"}); }
+    else { const fd = new FormData(); fotos.forEach((f,i) => fd.append("foto" + (i+1), f.blob, `foto${i+1}.jpg`)); r = await (await fetch(CONFIG.webhookFoto, {method:"POST", body:fd})).json(); }
+    if (!r || typeof r !== "object") throw new Error("sin datos");
+    S.ai = r;
+    if (TRAB.some(t => t.id === r.trabajo)) S.trabajo = r.trabajo;
+    if ([1,2,3].includes(+r.pisos)) S.frente.pisos = +r.pisos;
+    if (r.problemas && typeof r.problemas === "object") PROB.forEach(p => S.prob[p.id] = !!r.problemas[p.id]);
+    if (num(r.revoque_m2)) S.revM2 = String(Math.round(num(r.revoque_m2)));
+    if (num(r.humedad_m2)) S.humM2 = String(Math.round(num(r.humedad_m2)));
+    const hayM2 = num(r.m2_max) > 0 || (Array.isArray(r.trabajos) && r.trabajos.some(t => num(t.m2_max) > 0));
+    if (hayM2 && S.modo !== "m2") S.modo = "foto";
+    const box = $("aiBox"); box.classList.add("on");
+    box.innerHTML = `<b>Lo que vemos en ${fotos.length > 1 ? "las fotos" : "la foto"}</b> <span class="small">(confianza ${esc(r.confianza || "media")})</span>
+      <ul>${[].concat(r.superficies || [], r.observaciones || []).slice(0,6).map(o => `<li>${esc(o)}</li>`).join("")}</ul>
+      ${num(r.m2_max) ? `<p class="small" style="margin:6px 0 0">Superficie visible estimada: ${esc(Math.round(num(r.m2_min)))}–${esc(Math.round(num(r.m2_max)))} m². Si tenés las medidas exactas, elegí “Ya sé los m²” y el precio se ajusta más.</p>` : ""}`;
+    clearInterval(tic); prog("Listo: presupuesto actualizado", 100); setTimeout(() => prog(null), 1500);
+    $("aiStatus").textContent = "Revisá el tipo de trabajo y los arreglos marcados.";
+    render();
+  } catch (err) {
+    clearInterval(tic); prog(null);
+    const code = (err && err.code) || "error";
+    const MSG = {
+      not_granted: "No se dio permiso para usar la IA. Recargá la página y aceptá el permiso cuando aparezca.",
+      rate_limited: "Llegaste al límite de uso por ahora. Probá de nuevo en un rato.",
+      session_expired: "Tu sesión venció. Volvé a iniciar sesión y probá de nuevo.",
+      image_rejected: "Alguna foto no se pudo procesar (formato o tamaño). Probá con menos fotos o sacá otra.",
+      images_unavailable: "En este navegador no se pueden enviar fotos a la IA. Cargá las medidas a mano.",
+      invalid_json: "La IA respondió algo que no pudimos leer. Tocá Analizar de nuevo.",
+      refused: "La IA no pudo analizar estas fotos. Probá con otras fotos del trabajo.",
+      sampling_disabled: "La IA no está disponible para esta cuenta. Cargá las medidas a mano.",
+      upstream_error: "Hubo un problema de conexión. Tocá Analizar de nuevo."
+    };
+    $("aiStatus").textContent = (MSG[code] || "No pudimos analizar las fotos. Cargá las medidas a mano.") + ` (código: ${code})`;
+    try { console.warn("CasaLista sample error", err); } catch {}
+  } finally { clearInterval(tic); b.disabled = false; b.textContent = fotos.length > 1 ? `Analizar ${fotos.length} fotos` : "Analizar foto"; }
+};
+
+/* pedido */
+$("zona").innerHTML = ZONAS.map(z => `<option>${z}</option>`).join("");
+["nom","tel","zona","barrio","cuando","franja","nota"].forEach(id => $(id).addEventListener("input", () => render(false, true)));
+if (CONFIG.mpVisita){ $("mp").href = CONFIG.mpVisita; $("mp").hidden = false; }
+$("pedido").onsubmit = e => {
+  e.preventDefault();
+  if (!$("nom").value.trim() || $("tel").value.replace(/\D/g,"").length < 8){ $("formMsg").textContent = "Completá tu nombre y un WhatsApp válido."; return; }
+  const a = document.createElement("a"); a.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent($("resumen").textContent)}`;
+  a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  $("formMsg").textContent = "Se abrió WhatsApp con tu pedido. Si no se abrió, copiá el resumen y mandalo.";
+};
+$("copiar").onclick = async () => {
+  try { await navigator.clipboard.writeText($("resumen").textContent); $("formMsg").textContent = "Resumen copiado."; }
+  catch { $("formMsg").textContent = "No se pudo copiar; seleccioná el texto del resumen."; }
+};
+
+render();
+if (window.claude && window.claude.use){
+  window.claude.use("sample").then(async s => {
+    if (!s) return;
+    try { const lim = s.limits ? await s.limits() : {images:true}; if (lim && lim.images){ sample = s; if (lim.images.maxCount) MAXF = Math.min(6, lim.images.maxCount); thumbs(); } } catch {}
+  });
+}
+}
+
+</script>
+</body>
+</html>
