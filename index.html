@@ -121,6 +121,13 @@ textarea{min-height:80px;resize:vertical}
 .drop{border:2px dashed color-mix(in srgb,var(--sun) 70%,var(--line));background:var(--bg)}
 .drop.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--bg))}
 .pick{cursor:pointer}
+.fbtns{display:flex;gap:10px;flex-wrap:nowrap;width:100%}
+.fbtns .btn{flex:1 1 0;white-space:nowrap;padding-inline:12px}
+.btn.glow{background:var(--blue);color:#fff;box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 55%,transparent),0 0 18px color-mix(in srgb,var(--blue) 45%,transparent)}
+.btn.glow:not(:disabled){animation:glow 1.8s ease-in-out infinite}
+.btn.glow:disabled{opacity:.45;box-shadow:none}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 55%,transparent),0 0 14px color-mix(in srgb,var(--blue) 35%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 0%,transparent),0 0 26px color-mix(in srgb,var(--blue) 70%,transparent)}}
+@media(prefers-reduced-motion:reduce){.btn.glow:not(:disabled){animation:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .how{display:flex;align-items:center;gap:12px}
 .how span{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,var(--bg));color:var(--blue);display:grid;place-items:center;flex:none}
@@ -186,6 +193,8 @@ footer a{color:#fff}
 .fotospot .hint{font-size:14px;margin:4px 0 8px}
 .drop{padding:10px;gap:10px}
 .drop .row{margin-top:8px}
+.fbtns .btn{font-size:14px;padding-inline:8px;gap:6px}
+.fbtns .ico{width:16px;height:16px}
 }
 @media(prefers-reduced-motion:no-preference){.price{transition:opacity .25s}.price.upd{opacity:.35}}
 </style>
@@ -219,9 +228,9 @@ footer a{color:#fff}
           <div class="drop" id="drop">
             <div id="thumbs" class="thumbs"></div>
             <div style="flex:1;min-width:200px">
-              <label class="btn pick" for="foto"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Subir o sacar fotos</label>
+              <div class="fbtns"><label class="btn alt pick" for="foto"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Subir fotos</label><button class="btn glow" id="analizar" type="button" disabled>Analizar foto</button></div>
               <input type="file" id="foto" accept="image/*" multiple class="vh">
-              <div class="row"><button class="btn alt" id="analizar" type="button" disabled>Analizar foto</button><span class="small" id="aiStatus">Podés subir hasta 6 fotos del mismo trabajo, o arrastrarlas acá.</span></div>
+              <p class="small" id="aiStatus" style="margin:8px 0 0">Podés subir hasta 6 fotos del mismo trabajo, o arrastrarlas acá.</p>
             </div>
           </div>
           <div class="prog" id="prog" hidden><div class="pbar"><i id="pfill"></i></div><span id="ptxt">Cargando…</span></div>
