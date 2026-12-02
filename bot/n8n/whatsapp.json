@@ -1,0 +1,67 @@
+{
+  "name": "Casa Lista · WhatsApp entrante",
+  "nodes": [
+    {
+      "id": "9367cf70-b721-4112-98a5-7c1c0cc3c71a",
+      "name": "Recibir YCloud",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "08ea9ce1-9bdb-4df4-91dc-0781ea13aea4",
+      "parameters": { "httpMethod": "POST", "path": "casa-lista-whatsapp", "responseMode": "responseNode", "options": { "rawBody": true } }
+    },
+    {
+      "id": "281a344a-916b-48c3-8f16-84e034cc042f",
+      "name": "Verificar firma y encolar en Casa Lista",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 500,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://casa-lista-bot:8788/whatsapp/ycloud",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [
+          { "name": "YCloud-Signature", "value": "={{ $json.headers['ycloud-signature'] || '' }}" },
+          { "name": "Content-Type", "value": "application/json" }
+        ] },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "timeout": 4500,
+          "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }
+        }
+      }
+    },
+    {
+      "id": "7cde1a9c-f9e2-4dfe-8c9e-a908ce9aaaba",
+      "name": "Responder a YCloud",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [540, -100],
+      "parameters": { "respondWith": "json", "responseBody": "={{ $json.body }}", "options": { "responseCode": "={{ $json.statusCode }}" } }
+    },
+    {
+      "id": "acb7b04d-2f67-435a-b54b-39badcf2506e",
+      "name": "Avisar indisponibilidad a YCloud",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [540, 120],
+      "parameters": { "respondWith": "json", "responseBody": "{\"error\":\"bot_no_disponible\"}", "options": { "responseCode": 503 } }
+    }
+  ],
+  "connections": {
+    "Recibir YCloud": { "main": [[{ "node": "Verificar firma y encolar en Casa Lista", "type": "main", "index": 0 }]] },
+    "Verificar firma y encolar en Casa Lista": { "main": [
+      [{ "node": "Responder a YCloud", "type": "main", "index": 0 }],
+      [{ "node": "Avisar indisponibilidad a YCloud", "type": "main", "index": 0 }]
+    ] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveDataSuccessExecution": "none", "saveDataErrorExecution": "none", "saveManualExecutions": false, "saveExecutionProgress": false },
+  "pinData": {}
+}

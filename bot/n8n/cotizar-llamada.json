@@ -1,0 +1,65 @@
+{
+  "name": "Casa Lista · Cotizar desde llamada ElevenLabs",
+  "nodes": [
+    {
+      "id": "234751d2-e304-4adb-b394-4d01273ae1c3",
+      "name": "Recibir herramienta de ElevenLabs",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "07252acb-23ab-4235-a6fe-69a53ac87cb9",
+      "parameters": { "httpMethod": "POST", "path": "casa-lista-cotizar-llamada", "responseMode": "responseNode", "options": {} }
+    },
+    {
+      "id": "d74623f2-885e-4497-8b48-e46e65da2f94",
+      "name": "Consultar cotizador de Casa Lista",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 500,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://casa-lista-bot:8788/voz/cotizar",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "={{ $json.headers.authorization || '' }}" }] },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 3500,
+          "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }
+        }
+      }
+    },
+    {
+      "id": "ecc913cf-38f9-4970-9394-b4b9d197536c",
+      "name": "Devolver estimación a ElevenLabs",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [540, -100],
+      "parameters": { "respondWith": "json", "responseBody": "={{ $json.body }}", "options": { "responseCode": "={{ $json.statusCode }}" } }
+    },
+    {
+      "id": "2da28449-fd38-459f-a228-7e7cdf60d48d",
+      "name": "Avisar indisponibilidad a ElevenLabs",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [540, 120],
+      "parameters": { "respondWith": "json", "responseBody": "{\"error\":\"cotizador_no_disponible\"}", "options": { "responseCode": 503 } }
+    }
+  ],
+  "connections": {
+    "Recibir herramienta de ElevenLabs": { "main": [[{ "node": "Consultar cotizador de Casa Lista", "type": "main", "index": 0 }]] },
+    "Consultar cotizador de Casa Lista": { "main": [
+      [{ "node": "Devolver estimación a ElevenLabs", "type": "main", "index": 0 }],
+      [{ "node": "Avisar indisponibilidad a ElevenLabs", "type": "main", "index": 0 }]
+    ] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveDataSuccessExecution": "none", "saveDataErrorExecution": "none", "saveManualExecutions": false, "saveExecutionProgress": false },
+  "pinData": {}
+}

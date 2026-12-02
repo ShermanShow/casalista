@@ -8,12 +8,17 @@ Versión publicada (artifact de Claude): https://claude.ai/artifact/P5zdeA2ZA7dy
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | Toda la web: HTML, CSS y JavaScript en un solo archivo |
+| `index.html` | Interfaz web del cotizador |
+| `cotizador.js` | Tarifas, superficies y materiales compartidos entre la web y el bot |
 | `hero.jpg` | Foto de fondo del banner |
 | `interior.jpg`, `frente.jpg`, `rejas.jpg` | Fotos de las tarjetas "¿Qué hay que pintar?" |
 | `m/*.jpg` | Fotos genéricas de los materiales |
 
 Es una web estática: se puede subir tal cual a cualquier hosting (por ejemplo el VPS de Hostinger) sin compilar nada.
+
+## Bot de WhatsApp
+
+Los [workflows de n8n y la base del bot](bot/README.md) usan el mismo cotizador para atender por WhatsApp y por llamada. Incluyen notas de voz con ElevenLabs y generación de imágenes con OpenAI.
 
 ## Cómo funciona la cotización
 
@@ -36,7 +41,7 @@ Es una web estática: se puede subir tal cual a cualquier hosting (por ejemplo e
 
 ## Configuración
 
-Todo lo editable está en el objeto `CONFIG`, al principio del `<script>` de `index.html`:
+Todo lo editable está en el objeto `CONFIG`, al principio de `cotizador.js`:
 
 | Clave | Qué es | Estado |
 |---|---|---|

@@ -333,7 +333,7 @@ footer a{color:#fff}
     <details><summary>¿Por qué un rango y no un precio exacto?</summary><p>Porque el estado real de las paredes, la altura y el acceso solo se ven en persona. En la visita el pintor te confirma el número final antes de que pagues la reserva.</p></details>
     <details><summary>¿Cuánto cuesta la visita?</summary><p id="faqVisita"></p></details>
     <details><summary>¿Qué pasa si cancelo?</summary><p>Si el pintor no puede ir, te devolvemos la reserva o te asignamos otro. Si cancelás vos con anticipación, te la guardamos como crédito para otra fecha.</p></details>
-    <details><summary>¿Hacen humedad, andamios o trabajos en altura?</summary><p>Sí, pero no entran en el cálculo online: el tratamiento de humedad y el andamio o silleta se cotizan aparte en la visita.</p></details>
+    <details><summary>¿Hacen humedad, andamios o trabajos en altura?</summary><p>Sí. Si marcás humedad o elegís un frente en altura, el cotizador incluye una estimación. En la visita, el pintor revisa la causa de la humedad, el acceso y el equipo necesario para confirmar el precio.</p></details>
   </div>
 </section>
 
@@ -346,45 +346,10 @@ footer a{color:#fff}
 
 <div class="bar" id="bar" aria-hidden="true" hidden><div><div style="font-size:12px;opacity:.85" id="barLbl">Mano de obra estimada</div><b id="barPrecio">—</b></div><a href="#visita">Pedir visita</a></div>
 
+<script src="cotizador.js"></script>
 <script>
 {
-/* ===== CONFIGURACIÓN: editá estos valores ===== */
-const CONFIG = {
-  whatsapp: "",            // número con código de país sin + (ej. 5491123456789). Vacío: WhatsApp pide elegir contacto
-  mpVisita: "",            // link de pago de Mercado Pago para la visita. Vacío: se oculta el botón
-  webhookFoto: "",         // URL de n8n que analiza la foto fuera de Claude (devuelve el mismo JSON)
-  visita: 25000,           // precio de la visita, se descuenta del trabajo
-  reserva: 0.15,           // seña sobre la mano de obra confirmada
-  minimo: 120000,          // trabajo mínimo de mano de obra (estimado)
-  redondeo: 5000,
-  manos: 2,
-  // Margen del rango según qué tan seguras son las medidas
-  margen: { m2: 0.10, detalle: 0.12, foto: 0.25 },
-  // Mano de obra $/m² AMBA (punto medio de referencias 2026). Reemplazalos por lo que cobran tus pintores.
-  tarifa: { paredes: 6750, cielo: 8750, frente: 8250, rejas: 8000 },
-  // Preparación $/m²: fisuras y enduido sobre toda la superficie; revoque y humedad sobre los m² afectados
-  arreglo: { fisuras: 1750, enduido: 6000, revoque: 20000, humedad: 15500 },
-  pisos: { 1: 1, 2: 1.2 },            // recargo por altura en frentes con escalera o andamio (estimado)
-  // Silleta (3 pisos o más). Calibrado con un trabajo real en AMBA, nov 2026: ~48 m² de lateral,
-  // hidrolavado, 3 manos de poliuretánica y revoque chico = $1.700.000 de mano de obra en 3 días.
-  silleta: { m2: 34000, minimo: 850000, manos: 3, rend: 6 },
-  // rend = m² por litro (o por unidad) y por mano
-  pintura: {
-    paredes: { rend: 10, economica: {n:"Alba Constructor Interior 20 L", u:20, p:104899}, media: {n:"Sherwin Williams Loxon Pro Mate 20 L", u:20, p:169000}, premium: {n:"Alba Albalatex Ultralavable 20 L", u:20, p:199900} },
-    cielo:   { rend: 8,  economica: {n:"Casablanca Cielo Raso Antihongo 20 L", u:20, p:91960}, media: {n:"Alba Cielorraso Antihongo Permanente 20 L", u:20, p:124900}, premium: {n:"Sherwin Williams Loxon Cielorraso 20 L", u:20, p:210490} },
-    frente:  { rend: 8,  economica: {n:"Polacrin Membrana Líquida Frentes 20 L", u:20, p:128687}, media: {n:"Recuplast Frentes Impermeabilizante 20 L", u:20, p:208200}, premium: {n:"Venier Supercapa Frentes 20 L", u:20, p:217459} },
-    rejas:   { rend: 10, economica: {n:"Esmalte 3 en 1 Castel Baronia 4 L", u:4, p:48291}, media: {n:"Esmalte 3 en 1 Tersuave 4 L", u:4, p:56999}, premium: {n:"Esmalte 3 en 1 Petrilac 4 L", u:4, p:64750} }
-  },
-  aux: {
-    fijador: {n:"Sellador fijador al agua Andina 4 L", u:4, p:21346, rend:40, para:"Fijar antes de pintar"},
-    masilla: {n:"Recuplast masilla sella grietas 1 kg", u:1, p:14070, rend:30, para:"Tapar fisuras y agujeros"},
-    enduido: {n:"Enduido interior Colorín Comodín 20 L", u:20, p:64456, para:"Emparejar la pared"},
-    revoque: {n:"Weber Mix I revoque 2 en 1 30 kg", u:1, p:13224, para:"Reparar revoque"},
-    humedad: {n:"Recublock antihumedad Sinteplast 4 L", u:4, p:94800, rend:6, para:"Bloquear la humedad"},
-    kit:     {n:"Kit pintor: rodillos, pincel, bandeja, cinta y lija", u:1, p:30968, para:"Herramientas"}
-  },
-  afiliados: {}   // links de afiliado de ML por nombre de producto. Si falta, va a la búsqueda de ML
-};
+const {CONFIG, INIT, fmt, num, m2txt, mid, rnd, areas: calcularAreas, quote: calcularCotizacion, calcularMateriales} = CasaListaCotizador;
 
 const TRAB = [
   {id:"interior", t:"Interior", s:"Paredes y cielorrasos", img:"interior.jpg"},
@@ -402,20 +367,10 @@ const PRESETS = [["Ambiente","",""],["Dormitorio",3,3.2],["Living",4,5],["Cocina
 const ZONAS = ["CABA","GBA Norte","GBA Oeste","GBA Sur"];
 const GAMAS = [{id:"economica",t:"Económica"},{id:"media",t:"Calidad media"},{id:"premium",t:"Premium"}];
 
-const INIT = () => ({
-  trabajo:"interior", modo:"detalle", gama:"economica", cielo:true,
-  prob:{fisuras:false, enduido:false, revoque:false, humedad:false}, revM2:"", humM2:"",
-  rooms:[], frente:{ancho:"",alto:"",ab:"",pisos:1}, m2:"", rejasM2:"", ai:null, conMat:null
-});
 const S = INIT();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt = n => "$" + Math.round(n).toLocaleString("es-AR");
-const rnd = n => Math.round(n / CONFIG.redondeo) * CONFIG.redondeo;
-const num = v => Math.max(0, parseFloat(String(v).replace(",", ".")) || 0);
-const m2txt = n => n.toFixed(n < 10 ? 1 : 0).replace(".", ",") + " m²";
-
 function chips(el, list, key){
   el.innerHTML = list.map(o => `<button type="button" class="chip" data-v="${o.id}" aria-pressed="${S[key]===o.id}">${o.t}${o.s?`<small>${o.s}</small>`:""}</button>`).join("");
   el.onclick = e => { const b = e.target.closest(".chip"); if(!b) return; S[key] = b.dataset.v; render(); };
@@ -431,92 +386,13 @@ function probChips(){
   el.onclick = e => { const b = e.target.closest(".chip"); if(!b) return; S.prob[b.dataset.v] = !S.prob[b.dataset.v]; render(); };
 }
 
-/* superficies: cada una [min, max] en m² */
-function areas(){
-  const out = {paredes:[0,0], cielo:[0,0], frente:[0,0], rejas:[0,0]};
-  const both = (k, v) => out[k] = [v, v];
-  if (S.modo === "foto"){
-    if (!S.ai) return out;
-    const list = Array.isArray(S.ai.trabajos) && S.ai.trabajos.length ? S.ai.trabajos
-      : (num(S.ai.m2_max) ? [{tipo:S.ai.trabajo || S.trabajo, m2_min:S.ai.m2_min, m2_max:S.ai.m2_max}] : []);
-    list.forEach(t => {
-      const k = t.tipo === "interior" ? "paredes" : t.tipo;
-      if (!out[k] || !num(t.m2_max)) return;
-      out[k] = [out[k][0] + num(t.m2_min || t.m2_max), out[k][1] + num(t.m2_max)];
-    });
-    if (out.paredes[1] && S.cielo && num(S.ai.cielo_m2)) both("cielo", num(S.ai.cielo_m2));
-    return out;
-  }
-  if (S.trabajo === "interior"){
-    if (S.modo === "m2"){ both("paredes", num(S.m2)); return out; }
-    let w = 0, c = 0;
-    S.rooms.forEach(r => { w += Math.max(0, 2*(num(r.l)+num(r.a))*num(r.h) - num(r.p)*1.8 - num(r.v)*1.5); c += num(r.l)*num(r.a); });
-    both("paredes", w); if (S.cielo) both("cielo", c);
-  } else if (S.trabajo === "frente"){
-    both("frente", S.modo === "m2" ? num(S.m2) : Math.max(0, num(S.frente.ancho)*num(S.frente.alto) - num(S.frente.ab)*1.8));
-  } else {
-    both("rejas", num(S.modo === "m2" ? S.m2 : S.rejasM2));
-  }
-  return out;
-}
-const mid = a => (a[0] + a[1]) / 2;
-
-function quote(){
-  const A = areas(), T = CONFIG.tarifa, R = CONFIG.arreglo, items = [], flags = [];
-  const base = mid(A.paredes) + mid(A.cielo) + mid(A.frente);       // superficie que se prepara
-  const muro = mid(A.paredes) + mid(A.frente);                       // paredes donde puede haber revoque o humedad
-  const sill = mid(A.frente) > 0 && S.frente.pisos === 3;
-  const alto = mid(A.frente) > 0 && !sill ? (CONFIG.pisos[S.frente.pisos] || 1) : 1;
-  const add = (label, qty, unit, price) => { if (qty > 0) items.push({label, qty, unit, price, sub: qty * price}); };
-  add("Pintura de paredes", mid(A.paredes), "m²", T.paredes);
-  add("Pintura de cielorrasos", mid(A.cielo), "m²", T.cielo);
-  if (sill) add("Pintura con silleta (hidrolavado + 3 manos)", mid(A.frente), "m²", CONFIG.silleta.m2);
-  else add("Pintura de frente", mid(A.frente), "m²", T.frente * alto);
-  add("Rejas y aberturas", mid(A.rejas), "m²", T.rejas);
-  const revM2 = S.prob.revoque ? (num(S.revM2) || Math.round(muro * 0.1 * 10) / 10) : 0;
-  const humM2 = S.prob.humedad ? (num(S.humM2) || Math.round(muro * 0.1 * 10) / 10) : 0;
-  if (base > 0){
-    if (S.prob.fisuras) add("Masillado de fisuras", base, "m²", R.fisuras);
-    if (S.prob.enduido) add("Enduido completo y lijado", mid(A.paredes) + mid(A.frente), "m²", R.enduido);
-    if (S.prob.revoque) add("Reparación de revoque", revM2, "m²", R.revoque);
-    if (S.prob.humedad) add("Tratamiento de humedad", humM2, "m²", R.humedad);
-  }
-  const k = CONFIG.margen[S.modo] || .12;
-  let sum = items.reduce((s, i) => s + i.sub, 0);
-  let lo = sum * (1 - k), hi = sum * (1 + k);
-  const total = A.paredes[1] + A.cielo[1] + A.frente[1] + A.rejas[1];
-  const minimo = sill ? CONFIG.silleta.minimo : CONFIG.minimo;
-  if (total && hi < minimo){ lo = hi = minimo; flags.push(`Aplica el trabajo mínimo ${sill ? "con silleta " : ""}de ${fmt(minimo)}.`); }
-  if (sill) flags.push("Trabajo con silleteros: incluye hidrolavado de toda la superficie y 3 manos de pintura poliuretánica. Lo hacen silleteros con equipo y seguro para trabajo en altura.");
-  else if (mid(A.frente) > 0 && S.frente.pisos === 2) flags.push("Incluye recargo por altura; el andamio se coordina en la visita.");
-  if (S.prob.humedad) flags.push("Si la humedad viene de una pérdida o de los cimientos, primero hay que resolver la causa.");
-  if (S.modo === "foto") flags.push("Superficie estimada desde la foto: el rango se achica cuando el pintor mide.");
-  return {A, items, sum, lo:rnd(lo), hi:rnd(hi), k, flags, total, revM2, humM2};
-}
+const areas = () => calcularAreas(S);
+const quote = () => calcularCotizacion(S);
 
 function materiales(q, gama = S.gama, draw = true){
-  const P = CONFIG.pintura[S.trabajo === "interior" ? "paredes" : S.trabajo], X = CONFIG.aux, out = [];
-  const IMG = {paredes:"balde", cielo:"balde", frente:"frentes", rejas:"esmalte"};
-  const put = (pr, para, cant, img) => { if (cant > 0) out.push({pr, para, img: "m/" + img + ".jpg", n: Math.max(1, Math.ceil(cant)), sub: Math.max(1, Math.ceil(cant)) * pr.p}); };
-  const paint = (k, label) => {
-    const a = mid(q.A[k]); if (!a) return;
-    const sill = k === "frente" && S.frente.pisos === 3;
-    const conf = CONFIG.pintura[k], pr = sill ? conf.premium : conf[gama];
-    const L = a * (sill ? CONFIG.silleta.manos : CONFIG.manos) / (sill ? CONFIG.silleta.rend : conf.rend) * 1.1;
-    put(pr, `${label} · ${Math.round(L)} L`, L / pr.u, IMG[k]);
-  };
-  const wall = mid(q.A.paredes) + mid(q.A.frente), base = wall + mid(q.A.cielo);
-  if (base){
-    if (S.prob.humedad && q.humM2) put(X.humedad, `${X.humedad.para} · ${m2txt(q.humM2)}`, q.humM2 * 2 / X.humedad.rend / X.humedad.u, "humedad");
-    if (S.prob.revoque && q.revM2) put(X.revoque, `${X.revoque.para} · ${m2txt(q.revM2)}`, q.revM2 / X.revoque.u, "revoque");
-    if (S.prob.enduido) put(X.enduido, `${X.enduido.para} · ${Math.round(wall * .5)} L`, wall * .5 / X.enduido.u, "enduido");
-    if (S.prob.fisuras) put(X.masilla, X.masilla.para, base / X.masilla.rend / X.masilla.u, "masilla");
-    put(X.fijador, X.fijador.para, base / X.fijador.rend / X.fijador.u, "fijador");
-  }
-  paint("paredes", "Paredes"); paint("cielo", "Cielorrasos"); paint("frente", "Frente"); paint("rejas", "Rejas");
-  if (q.total) put(X.kit, X.kit.para, 1, "kit");
-  const sum0 = out.reduce((s,o) => s + o.sub, 0);
-  if (!draw) return {out, sum: sum0};
+  const {out, sum} = calcularMateriales(S, q, gama);
+  const X = CONFIG.aux;
+  if (!draw) return {out, sum};
   const link = pr => CONFIG.afiliados[pr.n] || "https://listado.mercadolibre.com.ar/" + encodeURIComponent(pr.n.toLowerCase().replace(/[:,]/g,"").replace(/\s+/g,"-"));
   $("prods").innerHTML = out.length ? out.map(o => `<tr>
     <td data-l="Producto" class="pq"><div class="pw"><img src="${o.img}" alt="" loading="lazy"><span>${esc(o.pr.n)}</span></div></td><td data-l="Para">${esc(o.para)}</td>
@@ -524,7 +400,6 @@ function materiales(q, gama = S.gama, draw = true){
     <td data-l="Precio" class="n">${fmt(o.pr.p)}</td><td data-l="Subtotal" class="n">${fmt(o.sub)}</td>
     <td><a href="${esc(link(o.pr))}" target="_blank" rel="noopener">Ver en ML</a></td></tr>`).join("")
     : `<tr><td colspan="6">Cargá las medidas para ver qué materiales necesitás.</td></tr>`;
-  const sum = out.reduce((s,o) => s + o.sub, 0);
   $("matSum").textContent = sum ? fmt(sum) : "—";
   $("matTot").textContent = "Precios de publicaciones de Mercado Libre relevados en noviembre de 2026; pueden variar según el vendedor.";
   return {out, sum};
@@ -741,12 +616,13 @@ $("analizar").onclick = async () => {
     if (r.problemas && typeof r.problemas === "object") PROB.forEach(p => S.prob[p.id] = !!r.problemas[p.id]);
     if (num(r.revoque_m2)) S.revM2 = String(Math.round(num(r.revoque_m2)));
     if (num(r.humedad_m2)) S.humM2 = String(Math.round(num(r.humedad_m2)));
-    const hayM2 = num(r.m2_max) > 0 || (Array.isArray(r.trabajos) && r.trabajos.some(t => num(t.m2_max) > 0));
-    if (hayM2 && S.modo !== "m2") S.modo = "foto";
+    const areasFoto = calcularAreas({...S, modo:"foto", cielo:false});
+    const [minFoto, maxFoto] = Object.values(areasFoto).reduce(([lo, hi], [min, max]) => [lo + min, hi + max], [0, 0]);
+    if (maxFoto && S.modo !== "m2") S.modo = "foto";
     const box = $("aiBox"); box.classList.add("on");
     box.innerHTML = `<b>Lo que vemos en ${fotos.length > 1 ? "las fotos" : "la foto"}</b> <span class="small">(confianza ${esc(r.confianza || "media")})</span>
       <ul>${[].concat(r.superficies || [], r.observaciones || []).slice(0,6).map(o => `<li>${esc(o)}</li>`).join("")}</ul>
-      ${num(r.m2_max) ? `<p class="small" style="margin:6px 0 0">Superficie visible estimada: ${esc(Math.round(num(r.m2_min)))}–${esc(Math.round(num(r.m2_max)))} m². Si tenés las medidas exactas, elegí “Ya sé los m²” y el precio se ajusta más.</p>` : ""}`;
+      ${maxFoto ? `<p class="small" style="margin:6px 0 0">Superficie visible estimada: ${Math.round(minFoto)}–${Math.round(maxFoto)} m². Si tenés las medidas exactas, elegí “Ya sé los m²” y el precio se ajusta más.</p>` : ""}`;
     clearInterval(tic); prog("Listo: presupuesto actualizado", 100); setTimeout(() => prog(null), 1500);
     $("aiStatus").textContent = "Revisá el tipo de trabajo y los arreglos marcados.";
     render();
